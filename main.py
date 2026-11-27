@@ -25,10 +25,19 @@ def render():
     return LINE
 
 
+def output_dir():
+    # The gate reads /output/entry.txt; OUTPUT_DIR only exists so tests and
+    # local runs can redirect the file without touching the real gate path.
+    return os.environ.get("OUTPUT_DIR", "/output")
+
+
 def main():
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    target_dir = output_dir()
+    os.makedirs(target_dir, exist_ok=True)
+    with open(os.path.join(target_dir, "entry.txt"), "w", encoding="utf-8") as f:
         f.write(render())
+        f.flush()
+        os.fsync(f.fileno())
 
 
 if __name__ == "__main__":
